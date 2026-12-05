@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogisticsPro - Logistics Management System</title>
+  <meta name="description" content="LogisticsPro - End-to-End Logistics Management System (WD-LOG-001)" />
+
+  <!-- Google Fonts: Inter & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =========================================================
+       AUTHENTICATION SCREEN (Login / Register + Demo Login)
+       ========================================================= -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-container">
+      <div class="auth-brand-panel">
+        <div class="auth-brand-content">
+          <div class="brand-logo large">
+            <i class="fa-solid fa-truck-fast"></i>
+            <span>Logistics<strong>Pro</strong></span>
+          </div>
+          <span class="badge-tag">Task ID: WD-LOG-001 &bull; Student Code: DAS-LOG-001</span>
+          <h1>Smart Freight, Fleet &amp; Supply Chain Control</h1>
+          <p>
+            Manage pan-India shipments, real-time fleet dispatch, warehouse capacity, route optimization,
+            and customer order fulfillment from one unified platform.
+          </p>
+          <ul class="auth-highlights">
+            <li><i class="fa-solid fa-circle-check"></i> Real-time tracking across Mumbai, Delhi, Chennai &amp; Bangalore</li>
+            <li><i class="fa-solid fa-circle-check"></i> Full Fleet, Driver &amp; Warehouse Inventory Management</li>
+            <li><i class="fa-solid fa-circle-check"></i> Route Planning, Order Conversion &amp; CSV/PDF Reports</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form active" novalidate>
+          <h2>Welcome Back</h2>
+          <p class="auth-subtitle">Sign in to access your LogisticsPro operations console.</p>
+
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="loginEmail" placeholder="anushiya@logisticspro.in" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="Enter your password" required />
+            </div>
+          </div>
+
+          <div id="loginError" class="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+
+          <div class="auth-divider"><span>OR</span></div>
+
+          <button type="button" id="demoLoginBtn" class="btn btn-outline-primary btn-block">
+            <i class="fa-solid fa-bolt"></i> One-Click Demo Login (Admin)
+          </button>
+          <p class="demo-credentials-hint">
+            Demo account: <code>admin@logisticspro.in</code> / <code>admin123</code>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="auth-form" novalidate>
+          <h2>Create Operator Account</h2>
+          <p class="auth-subtitle">Register a new LogisticsPro profile saved locally in your browser.</p>
+
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="regName" placeholder="e.g., Priya Nair" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regEmail">Email Address</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="regEmail" placeholder="priya@logisticspro.in" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regRole">Role</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-id-badge"></i>
+              <select id="regRole">
+                <option value="Operations Manager">Operations Manager</option>
+                <option value="Fleet Dispatcher">Fleet Dispatcher</option>
+                <option value="Warehouse Supervisor">Warehouse Supervisor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regPassword">Password (min 6 characters)</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="regPassword" placeholder="Create a password" minlength="6" required />
+            </div>
+          </div>
+
+          <div id="registerError" class="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-user-plus"></i> Register &amp; Enter Console
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL (Sidebar + Topbar + Dynamic Views)
+       ========================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Logistics<strong>Pro</strong></span>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-meta">
+        <span>WD-LOG-001</span>
+        <span>DAS-LOG-001</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Core Operations</div>
+        <button type="button" class="nav-link active" data-section="dashboard">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-link" data-section="shipments">
+          <i class="fa-solid fa-boxes-packing"></i>
+          <span>Shipments</span>
+        </button>
+        <button type="button" class="nav-link" data-section="tracking">
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <span>Real-Time Tracking</span>
+        </button>
+        <button type="button" class="nav-link" data-section="orders">
+          <i class="fa-solid fa-cart-flatbed"></i>
+          <span>Order Management</span>
+        </button>
+
+        <div class="nav-group-label">Resources &amp; Routing</div>
+        <button type="button" class="nav-link" data-section="fleet">
+          <i class="fa-solid fa-truck"></i>
+          <span>Fleet &amp; Drivers</span>
+        </button>
+        <button type="button" class="nav-link" data-section="warehouses">
+          <i class="fa-solid fa-warehouse"></i>
+          <span>Warehouses</span>
+        </button>
+        <button type="button" class="nav-link" data-section="routes">
+          <i class="fa-solid fa-route"></i>
+          <span>Route Planning</span>
+        </button>
+
+        <div class="nav-group-label">Insights</div>
+        <button type="button" class="nav-link" data-section="reports">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports &amp; Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="resetDemoBtn" class="btn btn-ghost btn-sm btn-block" title="Restore sample Indian logistics data">
+          <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+        </button>
+        <button type="button" id="sidebarLogoutBtn" class="btn btn-danger-soft btn-sm btn-block">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="hamburgerBtn" class="icon-btn" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Real-time overview of pan-India logistics operations</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Quick Global Track Input -->
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="quickTrackInput" placeholder="Quick track (e.g. LOG-2026-001)" />
+            <button type="button" id="quickTrackBtn" class="btn btn-primary btn-xs">Track</button>
+          </div>
+
+          <!-- Dark Mode Toggle -->
+          <button type="button" id="themeToggleBtn" class="icon-btn theme-toggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- User Profile Chip -->
+          <div class="user-profile" id="userProfileMenu">
+            <div class="user-avatar" id="userAvatar">AN</div>
+            <div class="user-info">
+              <span class="user-name" id="userDisplayName">Anushiya</span>
+              <span class="user-role" id="userDisplayRole">Operations Manager</span>
+            </div>
+            <button type="button" id="topbarLogoutBtn" class="icon-btn" title="Sign Out" aria-label="Sign Out">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Main Content Area -->
+      <main class="main-content">
+
+        <!-- =====================================================
+             MODULE 1: DASHBOARD
+             ===================================================== -->
+        <section id="section-dashboard" class="content-section active">
+          <!-- KPI Cards -->
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <!-- Dashboard Charts & Breakdown -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Shipment Status Breakdown</h3>
+                  <p class="card-subtitle">Live distribution across all active &amp; completed consignments</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-goto="shipments">Manage All</button>
+              </div>
+              <div class="card-body status-breakdown-body" id="dashboardStatusChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Warehouse Capacity Utilization</h3>
+                  <p class="card-subtitle">Current stock occupancy across regional hubs</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-goto="warehouses">View Hubs</button>
+              </div>
+              <div class="card-body" id="dashboardWarehouseBars"></div>
+            </div>
+          </div>
+
+          <!-- Recent Shipments Table -->
+          <div class="card mt-20">
+            <div class="card-header">
+              <div>
+                <h3>Recent Shipments</h3>
+                <p class="card-subtitle">Latest freight dispatches and delivery updates</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="dashAddShipmentBtn">
+                  <i class="fa-solid fa-plus"></i> New Shipment
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tracking #</th>
+                    <th>Route</th>
+                    <th>Driver &amp; Vehicle</th>
+                    <th>Est. Delivery</th>
+                    <th>Freight (&#8377;)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recentShipmentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 2: SHIPMENT MANAGEMENT
+             ===================================================== -->
+        <section id="section-shipments" class="content-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="shipmentSearch" placeholder="Search tracking #, origin, destination, driver..." />
+              </div>
+              <select id="shipmentStatusFilter" class="filter-select">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <button type="button" id="addShipmentBtn" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Create Shipment
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tracking Number</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                    <th>Driver</th>
+                    <th>Vehicle</th>
+                    <th>Est. Delivery</th>
+                    <th>Actual Delivery</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="shipmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 3: FLEET MANAGEMENT (Vehicles & Drivers)
+             ===================================================== -->
+        <section id="section-fleet" class="content-section">
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab active" data-fleet-tab="vehicles">
+              <i class="fa-solid fa-truck"></i> Vehicles (<span id="vehicleCountBadge">0</span>)
+            </button>
+            <button type="button" class="sub-tab" data-fleet-tab="drivers">
+              <i class="fa-solid fa-id-card"></i> Drivers (<span id="driverCountBadge">0</span>)
+            </button>
+          </div>
+
+          <!-- Vehicles Sub-panel -->
+          <div id="fleetVehiclesPanel" class="fleet-panel active">
+            <div class="section-toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="vehicleSearch" placeholder="Search plate number, type, capacity..." />
+                </div>
+                <select id="vehicleStatusFilter" class="filter-select">
+                  <option value="All">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+              <button type="button" id="addVehicleBtn" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Add Vehicle
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Plate Number</th>
+                      <th>Vehicle Type</th>
+                      <th>Capacity</th>
+                      <th>Status</th>
+                      <th>Assigned Driver</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vehiclesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drivers Sub-panel -->
+          <div id="fleetDriversPanel" class="fleet-panel">
+            <div class="section-toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="driverSearch" placeholder="Search driver name, license, contact..." />
+                </div>
+                <select id="driverVehicleFilter" class="filter-select">
+                  <option value="All">All Assignments</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="Unassigned">Unassigned</option>
+                </select>
+              </div>
+              <button type="button" id="addDriverBtn" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Add Driver
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Driver Name</th>
+                      <th>License Number</th>
+                      <th>Contact</th>
+                      <th>Assigned Vehicle</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="driversTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 4: WAREHOUSE MANAGEMENT
+             ===================================================== -->
+        <section id="section-warehouses" class="content-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="warehouseSearch" placeholder="Search warehouse name, city, or inventory item..." />
+              </div>
+              <select id="warehouseCapacityFilter" class="filter-select">
+                <option value="All">All Utilization Levels</option>
+                <option value="Normal">Optimal (&lt; 75%)</option>
+                <option value="High">High (75% - 89%)</option>
+                <option value="Critical">Near Full (&ge; 90%)</option>
+              </select>
+            </div>
+            <button type="button" id="addWarehouseBtn" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Add Warehouse
+            </button>
+          </div>
+
+          <div id="warehousesGrid" class="warehouses-grid"></div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 5: ROUTE PLANNING
+             ===================================================== -->
+        <section id="section-routes" class="content-section">
+          <div class="route-layout">
+            <!-- Route Planner Form -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Interactive Route Planner</h3>
+                  <p class="card-subtitle">Compute distance, transit duration &amp; assign fleet</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="routePlannerForm">
+                  <input type="hidden" id="routeEditId" />
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="routeOrigin">Origin Hub</label>
+                      <select id="routeOrigin" required>
+                        <option value="Mumbai">Mumbai (Bhiwandi Hub)</option>
+                        <option value="Delhi">Delhi NCR (Gurgaon Hub)</option>
+                        <option value="Chennai">Chennai (Sriperumbudur)</option>
+                        <option value="Bangalore">Bangalore (Nelamangala)</option>
+                        <option value="Hyderabad">Hyderabad (Shamshabad)</option>
+                        <option value="Pune">Pune (Chakan Hub)</option>
+                        <option value="Kolkata">Kolkata (Dankuni Hub)</option>
+                        <option value="Ahmedabad">Ahmedabad (Sanand Hub)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="routeDestination">Destination Hub</label>
+                      <select id="routeDestination" required>
+                        <option value="Delhi">Delhi NCR (Gurgaon Hub)</option>
+                        <option value="Mumbai">Mumbai (Bhiwandi Hub)</option>
+                        <option value="Chennai">Chennai (Sriperumbudur)</option>
+                        <option value="Bangalore">Bangalore (Nelamangala)</option>
+                        <option value="Hyderabad">Hyderabad (Shamshabad)</option>
+                        <option value="Pune">Pune (Chakan Hub)</option>
+                        <option value="Kolkata">Kolkata (Dankuni Hub)</option>
+                        <option value="Ahmedabad">Ahmedabad (Sanand Hub)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="routeStops">Intermediate Stops (comma-separated)</label>
+                    <input type="text" id="routeStops" placeholder="e.g., Surat, Vadodara, Udaipur, Jaipur" />
+                    <small class="form-hint">Add transit checkpoints to optimize multi-stop freight runs.</small>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="routeVehicle">Assigned Vehicle</label>
+                      <select id="routeVehicle" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label for="routePriority">Dispatch Mode</label>
+                      <select id="routePriority">
+                        <option value="Express">Express Highway Corridor</option>
+                        <option value="Standard">Standard National Freight</option>
+                        <option value="Eco">Fuel-Optimized Eco Route</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="button" id="previewRouteBtn" class="btn btn-outline-primary">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Route
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-floppy-disk"></i> Save Planned Route
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Optimized Route Summary Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Optimized Route Summary</h3>
+                  <p class="card-subtitle">Estimated corridor metrics &amp; checkpoint sequence</p>
+                </div>
+                <span class="badge badge-info" id="routeModeBadge">Ready</span>
+              </div>
+              <div class="card-body" id="routeSummaryPanel"></div>
+            </div>
+          </div>
+
+          <!-- Saved Routes List -->
+          <div class="card mt-20">
+            <div class="card-header">
+              <div>
+                <h3>Saved Fleet Routes</h3>
+                <p class="card-subtitle">Active and scheduled dispatch corridors</p>
+              </div>
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="routeSearch" placeholder="Search origin, destination, stop, vehicle..." />
+                </div>
+                <select id="routeModeFilter" class="filter-select">
+                  <option value="All">All Modes</option>
+                  <option value="Express">Express</option>
+                  <option value="Standard">Standard</option>
+                  <option value="Eco">Eco</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Route ID</th>
+                    <th>Corridor</th>
+                    <th>Stops</th>
+                    <th>Vehicle</th>
+                    <th>Distance</th>
+                    <th>Est. Time</th>
+                    <th>Mode</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="routesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 6: ORDER MANAGEMENT
+             ===================================================== -->
+        <section id="section-orders" class="content-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="orderSearch" placeholder="Search order ID, customer, items, shipment ID..." />
+              </div>
+              <select id="orderStatusFilter" class="filter-select">
+                <option value="All">All Order Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <button type="button" id="addOrderBtn" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Create Order
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Items</th>
+                    <th>Route</th>
+                    <th>Order Value (&#8377;)</th>
+                    <th>Linked Shipment ID</th>
+                    <th>Order Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 7: REAL-TIME TRACKING SYSTEM
+             ===================================================== -->
+        <section id="section-tracking" class="content-section">
+          <div class="card tracking-search-card">
+            <div class="card-body">
+              <div class="tracking-hero">
+                <div>
+                  <h2>Real-Time Shipment Tracking</h2>
+                  <p>Enter a tracking number to inspect live route progress, vehicle telemetry, and milestone timeline.</p>
+                </div>
+                <form id="trackingSearchForm" class="tracking-form">
+                  <div class="search-box large">
+                    <i class="fa-solid fa-barcode"></i>
+                    <input type="text" id="trackingSearchInput" placeholder="Enter Tracking Number (e.g. LOG-2026-001)" required />
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-satellite-dish"></i> Track Shipment
+                  </button>
+                </form>
+              </div>
+              <div class="quick-track-chips" id="quickTrackChips"></div>
+            </div>
+          </div>
+
+          <div id="trackingResultContainer" class="mt-20"></div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 8: REPORTS & ANALYTICS
+             ===================================================== -->
+        <section id="section-reports" class="content-section">
+          <div class="section-toolbar">
+            <div class="toolbar-filters">
+              <select id="reportStatusFilter" class="filter-select">
+                <option value="All">All Shipment Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="reportSearch" placeholder="Filter report rows by city or tracking #..." />
+              </div>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="exportCsvBtn" class="btn btn-outline-primary">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button type="button" id="printReportBtn" class="btn btn-primary">
+                <i class="fa-solid fa-print"></i> Print / PDF Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Report Header (visible cleanly on print and screen) -->
+          <div class="card report-banner mb-20">
+            <div class="card-body report-banner-inner">
+              <div>
+                <span class="badge-tag-light">LOGISTICSPRO OPERATIONS REPORT</span>
+                <h2>Delivery Performance &amp; Fleet Analytics Summary</h2>
+                <p id="reportGeneratedDate">Generated on: --</p>
+              </div>
+              <div class="report-meta-right">
+                <div><strong>Task ID:</strong> WD-LOG-001</div>
+                <div><strong>Student Code:</strong> DAS-LOG-001</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="reportKpis"></div>
+
+          <div class="dashboard-grid mt-20">
+            <div class="card">
+              <div class="card-header">
+                <h3>Shipment Status Summary</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Status</th>
+                      <th>Count</th>
+                      <th>Share (%)</th>
+                      <th>Total Freight (&#8377;)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Regional Corridor Performance</h3>
+              </div>
+              <div class="card-body" id="reportPerformanceChart"></div>
+            </div>
+          </div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <h3>Detailed Shipment Ledger</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tracking #</th>
+                    <th>Origin &rarr; Destination</th>
+                    <th>Driver</th>
+                    <th>Vehicle</th>
+                    <th>Est. Delivery</th>
+                    <th>Actual Delivery</th>
+                    <th>Freight (&#8377;)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reportLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       REUSABLE MODAL DIALOG
+       ========================================================= -->
+  <div id="appModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal Title</h3>
+        <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Application Script -->
+  <script src="script.js"></script>
+</body>
+</html>
